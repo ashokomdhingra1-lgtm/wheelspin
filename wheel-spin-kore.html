@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wheel Spin — Win Prizes</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#06b6d4;--glass: rgba(255,255,255,0.04)}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:linear-gradient(180deg,#071029 0%, #08142a 100%);color:#e6eef6}
+    .wrap{max-width:960px;margin:32px auto;padding:24px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:12px;box-shadow:0 6px 30px rgba(2,6,23,.6)}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    .brand{font-size:14px;color:#9fe3f6;font-weight:700}
+    .game{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:center}
+    .wheel-wrap{width:360px;height:360px;position:relative}
+    svg.wheel{width:100%;height:100%;transform-origin:center center;transition:transform 4s cubic-bezier(.1,.9,.2,1)}
+    .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--glass);padding:18px;border-radius:50%;text-align:center}
+    button#spin{background:linear-gradient(180deg,var(--accent),#0284c7);border:none;padding:12px 20px;border-radius:10px;color:#012;cursor:pointer;font-weight:700}
+    .info{min-width:240px}
+    .prize-list{background:rgba(255,255,255,0.02);padding:12px;border-radius:8px}
+    .prize{display:flex;align-items:center;justify-content:space-between;padding:8px 6px;border-bottom:1px dashed rgba(255,255,255,0.02)}
+    .result{margin-top:14px;padding:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:8px;min-height:56px}
+    .qr{margin-top:14px;text-align:center}
+    .small{font-size:13px;color:#bcd}
+    footer{font-size:12px;color:#9fb3c7;margin-top:18px;text-align:center}
+    @media(max-width:760px){.game{flex-direction:column}.wheel-wrap{width:320px;height:320px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Spin the Wheel — Win Instant Prizes 🎉</h1>
+      <div class="brand">KORE MOBILE HISAR</div>
+    </header>
+
+    <div class="game">
+      <div class="wheel-wrap">
+        <svg class="wheel" viewBox="0 0 400 400" id="wheel" role="img" aria-label="Prize wheel">
+          <defs>
+            <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".6"/></filter>
+          </defs>
+          <g transform="translate(200,200)" filter="url(#shadow)">
+            <!-- 5 slices -->
+          </g>
+        </svg>
+
+        <div class="center">
+          <div style="font-weight:700">Spin</div>
+          <button id="spin">SPIN</button>
+        </div>
+      </div>
+
+      <div class="info">
+        <div class="prize-list">
+          <div style="font-weight:700;margin-bottom:8px">Prizes</div>
+          <div class="prize"><div>₹500 off</div><div class="small">Prize 1</div></div>
+          <div class="prize"><div>₹200 off</div><div class="small">Prize 2</div></div>
+          <div class="prize"><div>₹100 off</div><div class="small">Prize 3</div></div>
+          <div class="prize"><div>Free gift</div><div class="small">Prize 4</div></div>
+          <div class="prize"><div>Better luck next time</div><div class="small">Prize 5</div></div>
+        </div>
+
+        <div class="result" id="result">Click <strong>SPIN</strong> and try your luck!</div>
+
+        <div class="qr">
+          <div class="small">QR for this page (scans to the page's public URL)</div>
+          <img id="qrimg" alt="QR code for this page" style="margin-top:8px;border-radius:8px;box-shadow:0 6px 20px rgba(2,6,23,.6)" />
+          <div class="small">Tip: host this file on GitHub Pages / Netlify / Vercel — the QR will automatically point to the hosted URL when the page loads.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer>Made for KORE MOBILE HISAR — edit the code to customize prizes, styling, or coupon codes.</footer>
+  </div>
+
+  <script>
+    const prizes = [
+      {label: '₹500 off', id: 'P500', color:'#ffb3b3'},
+      {label: '₹200 off', id: 'P200', color:'#ffd7a6'},
+      {label: '₹100 off', id: 'P100', color:'#fff3b0'},
+      {label: 'Free gift', id: 'GIFT', color:'#c8f7c5'},
+      {label: 'Better luck next time', id: 'NONE', color:'#d0e1ff'}
+    ];
+
+    const svg = document.querySelector('svg.wheel > g');
+    const seg = 360 / prizes.length;
+    for(let i=0;i<prizes.length;i++){
+      const start = -90 + i*seg;
+      const end = start + seg;
+      const large = seg > 180 ? 1 : 0;
+      const r = 180;
+      const toRad = a => (a*Math.PI)/180;
+      const x1 = Math.cos(toRad(start))*r;
+      const y1 = Math.sin(toRad(start))*r;
+      const x2 = Math.cos(toRad(end))*r;
+      const y2 = Math.sin(toRad(end))*r;
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d', `M 0 0 L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`);
+      path.setAttribute('fill', prizes[i].color);
+      path.setAttribute('stroke', 'rgba(0,0,0,0.08)');
+      path.setAttribute('data-index', i);
+      svg.appendChild(path);
+
+      const mid = start + seg/2;
+      const lx = Math.cos(toRad(mid)) * (r*0.6);
+      const ly = Math.sin(toRad(mid)) * (r*0.6);
+      const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+      text.setAttribute('x', lx);
+      text.setAttribute('y', ly);
+      text.setAttribute('text-anchor','middle');
+      text.setAttribute('alignment-baseline','middle');
+      text.setAttribute('font-size','14');
+      text.setAttribute('fill','#042029');
+      text.textContent = prizes[i].label;
+      svg.appendChild(text);
+    }
+
+    const wheelSvg = document.getElementById('wheel');
+    const spinBtn = document.getElementById('spin');
+    const resultDiv = document.getElementById('result');
+    let spinning = false;
+
+    function pickPrizeFromAngle(angle){
+      const normalized = (360 - (angle - 90) % 360 + 360) % 360;
+      const index = Math.floor(normalized / seg) % prizes.length;
+      return index;
+    }
+
+    spinBtn.addEventListener('click', async ()=>{
+      if(spinning) return;
+      spinning = true;
+      resultDiv.textContent = 'Spinning... Good luck!';
+
+      const chosen = Math.floor(Math.random() * prizes.length);
+      const sliceStart = -90 + chosen*seg;
+      const sliceCenter = sliceStart + seg/2;
+      const Rbase = -90 - sliceCenter;
+      const extra = 360 * (3 + Math.floor(Math.random()*3));
+      const finalRotation = Rbase + extra;
+
+      wheelSvg.style.transition = 'transform 4s cubic-bezier(.1,.9,.2,1)';
+      wheelSvg.style.transform = `rotate(${finalRotation}deg)`;
+
+      await new Promise(r => setTimeout(r,4200));
+
+      const landed = pickPrizeFromAngle(((finalRotation % 360)+360)%360);
+
+      const prize = prizes[landed];
+      let msg = '';
+      if(prize.id === 'NONE'){
+        msg = `Result: ${prize.label}. Better luck next time — try again!`;
+      } else {
+        const code = prize.id + '-' + Math.random().toString(36).substring(2,8).toUpperCase();
+        msg = `You won ${prize.label}! Use coupon: ${code}`;
+      }
+      resultDiv.innerHTML = `<div style="font-weight:700">${msg}</div>`;
+
+      setTimeout(()=>{spinning=false;},300);
+    });
+
+    function updateQr(){
+      const url = location.href;
+      const sized = '300x300';
+      const api = 'https://chart.googleapis.com/chart?chs='+sized+'&cht=qr&chl='+encodeURIComponent(url)+'&choe=UTF-8';
+      document.getElementById('qrimg').src = api;
+    }
+    updateQr();
+
+    document.addEventListener('keydown', e=>{ if(e.code==='Space'){ e.preventDefault(); spinBtn.click(); }});
+  </script>
+</body>
+</html>
+
